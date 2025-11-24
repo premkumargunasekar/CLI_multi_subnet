@@ -1,0 +1,50 @@
+---- name: Multi-Subnet GCP Provisioning
+  hosts: localhost
+  gather_facts: no
+  connection: local
+
+  vars:
+    env_csv: "/etc/ansible/Env.csv"
+    subnet_csv: "/etc/ansible/Subnet.csv"
+    gcp_service_account_file: "/etc/ansible/gcp.json"
+    calc_script: "/etc/ansible/scripts/calc_next_subnet.py"
+
+  tasks:
+
+    ###################################################################
+    # VALIDATE INPUTS
+    ###################################################################
+    - fail: { msg: "'subnets' variable missing" }
+      when: subnets is not defined
+
+    - fail: { msg: "'subnets' must be a list" }
+      when: subnets is not iterable
+
+    - fail: { msg: "Max 5 subnets per execution" }
+      when: subnets | length > 5
+
+    ###################################################################
+    # READ CSV FNLES
+    ###################################################################
+    - read_csv:
+        path: "{{ env_csv }}"
+      register: env_raw
+
+    - set_fact:
+        env_data: "{{ env_raw.list }}"
+
+    - read_csv:
+        path: "{{ subnet_csv }}"
+      register: subnet_raw
+
+    - set_fact:
+        subnet_data: "{{ subnet_raw.list }}"
+
+    ###################################################################
+    # PROCESS EACH SUBNET INCLUDE THE CHILD FILE
+    ###################################################################
+    - name: Process each subnet request
+      include_tasks: subnet_unit.yml
+      loop: "{{ subnets }}"
+      loop_control:
+        loop_var: req
