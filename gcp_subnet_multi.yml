@@ -1,7 +1,8 @@
----- name: Multi-Subnet GCP Provisioning
-  hosts: localhost
+---
+- name: Multi-Subnet GCP Provisioning
+  hosts: 192.168.116.129
   gather_facts: no
-  connection: local
+  #connection: local
 
   vars:
     env_csv: "/etc/ansible/Env.csv"
@@ -47,4 +48,5 @@
       include_tasks: subnet_unit.yml
       loop: "{{ subnets }}"
       loop_control:
+
         loop_var: req
